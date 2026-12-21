@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     cache_size: int = 2000
     # Searches of this many words or fewer skip the AI filter reader (keeps short searches fast).
     llm_min_words: int = 3
+    # Ollama address used by the recommended model preset (in Docker Compose: http://ollama:11434).
+    ollama_url: str = "http://localhost:11434"
 
 
 @lru_cache

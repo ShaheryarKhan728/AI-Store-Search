@@ -1,0 +1,7 @@
+.venv
+var
+.git
+widget/node_modules
+**/__pycache__
+.pytest_cache
+.env

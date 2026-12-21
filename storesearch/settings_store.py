@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 
+from .config import get_settings
 from .db import conn
 from .providers.embeddings import EmbeddingConfig
 from .providers.llm import LLMConfig
@@ -41,8 +42,14 @@ SEARCH_DEFAULTS = {
 }
 
 
+def presets() -> dict[str, dict]:
+    rec = json.loads(json.dumps(RECOMMENDED))
+    rec["llm"]["base_url"] = get_settings().ollama_url
+    return {"recommended": rec, "offline": OFFLINE}
+
+
 def seed(preset: str = "offline", overwrite: bool = False):
-    values = RECOMMENDED if preset == "recommended" else OFFLINE
+    values = presets()["recommended" if preset == "recommended" else "offline"]
     with conn() as c:
         for role, v in values.items():
             sql = ("INSERT INTO model_settings (role, provider, model, base_url, options) VALUES (%s,%s,%s,%s,%s) "

@@ -163,7 +163,7 @@ def admin_models():
     return {
         "settings": settings_store.get_all(include_secrets=False),
         "providers": {"embedding": EMBEDDING_PROVIDERS, "reranker": RERANKER_PROVIDERS, "llm": LLM_PROVIDERS},
-        "presets": {"recommended": settings_store.RECOMMENDED, "offline": settings_store.OFFLINE},
+        "presets": settings_store.presets(),
         "search_defaults": settings_store.SEARCH_DEFAULTS,
     }
 

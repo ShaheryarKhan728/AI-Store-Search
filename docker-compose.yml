@@ -1,0 +1,53 @@
+# Everything you need on one machine:
+#   docker compose up --build            -> API, dashboard and Postgres with pgvector
+#   docker compose --profile ollama up   -> also starts Ollama for the AI filter reader
+# Dashboard: http://localhost:8000/dashboard (token = STORESEARCH_ADMIN_TOKEN)
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: search
+      POSTGRES_PASSWORD: search
+      POSTGRES_DB: storesearch
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U search -d storesearch"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      args:
+        LOCAL_MODELS: ${LOCAL_MODELS:-1}
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      STORESEARCH_DATABASE_URL: postgresql://search:search@db:5432/storesearch
+      STORESEARCH_ADMIN_TOKEN: ${STORESEARCH_ADMIN_TOKEN:-dev-admin-token}
+      STORESEARCH_MODELS: ${STORESEARCH_MODELS:-recommended}
+      STORESEARCH_OLLAMA_URL: http://ollama:11434
+    volumes:
+      - appdata:/data
+      - models:/models   # Hugging Face downloads (bge-m3 is about 2.3 GB) are kept here
+    ports:
+      - "8000:8000"
+
+  ollama:
+    image: ollama/ollama
+    profiles: ["ollama"]
+    volumes:
+      - ollama:/root/.ollama
+    ports:
+      - "11434:11434"
+
+volumes:
+  pgdata:
+  appdata:
+  models:
+  ollama:

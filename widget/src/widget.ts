@@ -13,6 +13,9 @@
  *   data-currency     currency label for prices, e.g. PKR (default: none)
  *   data-limit        how many results to show (default 8)
  *   data-open-links   "false" to stop opening product links; listen for the "aisearch:select" event instead
+ *
+ * Styling: set CSS variables on the target element, e.g. #ai-search { --ais-accent: #0a7d5a; }
+ *   --ais-accent, --ais-font, --ais-text, --ais-bg, --ais-border, --ais-radius, --ais-chip-bg, --ais-focus-ring
  */
 
 export interface SearchResult {
@@ -55,17 +58,17 @@ export interface Options {
 }
 
 const CSS = `
-:host { all: initial; display: block; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Nastaliq Urdu", sans-serif; color: #1d1d1f; }
+:host { all: initial; display: block; font-family: var(--ais-font, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Nastaliq Urdu", sans-serif); color: var(--ais-text, #1d1d1f); }
 .box { position: relative; }
 input { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 12px 14px 12px 40px;
-  border: 1px solid #c9c9cf; border-radius: 10px; outline: none; background: #fff; color: inherit; }
-input:focus { border-color: #5b5bd6; box-shadow: 0 0 0 3px rgba(91,91,214,.18); }
+  border: 1px solid var(--ais-border, #c9c9cf); border-radius: var(--ais-radius, 10px); outline: none; background: var(--ais-bg, #fff); color: inherit; }
+input:focus { border-color: var(--ais-accent, #5b5bd6); box-shadow: 0 0 0 3px var(--ais-focus-ring, rgba(91,91,214,.18)); }
 .icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; opacity: .55; pointer-events: none; }
-.panel { position: absolute; z-index: 2147483000; left: 0; right: 0; top: calc(100% + 6px); background: #fff; border: 1px solid #e3e3e8;
+.panel { position: absolute; z-index: 2147483000; left: 0; right: 0; top: calc(100% + 6px); background: var(--ais-bg, #fff); border: 1px solid #e3e3e8;
   border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.12); max-height: 70vh; overflow: auto; display: none; }
 .panel.open { display: block; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px 4px; }
-.chip { font-size: 12px; background: #eef0ff; color: #3b3bb0; border-radius: 999px; padding: 3px 9px; }
+.chip { font-size: 12px; background: var(--ais-chip-bg, #eef0ff); color: var(--ais-accent, #3b3bb0); border-radius: 999px; padding: 3px 9px; }
 .item { display: flex; gap: 12px; padding: 10px 12px; cursor: pointer; text-decoration: none; color: inherit; align-items: center; }
 .item[aria-selected="true"], .item:hover { background: #f4f4f8; }
 .thumb { width: 48px; height: 48px; flex: 0 0 48px; border-radius: 8px; background: #f0f0f3 center/cover no-repeat; }
