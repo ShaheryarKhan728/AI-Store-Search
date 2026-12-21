@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo store · AI Store Search</title>
+<style>
+  body { margin:0; font: 15px/1.5 Georgia, "Times New Roman", serif; color:#2a2522; background:#fbf8f4; }
+  header { background:#2a2522; color:#fbf8f4; padding:14px 24px; display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
+  header b { font-size:20px; letter-spacing:.5px; }
+  #ai-search { flex:1; min-width:260px; max-width:640px; }
+  main { max-width:1100px; margin:24px auto; padding:0 24px; }
+  .hint { color:#6b625b; } .hint code { background:#efe9e2; padding:1px 6px; border-radius:4px; cursor:pointer; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; margin-top:16px; }
+  .p { background:#fff; border:1px solid #eae3da; border-radius:10px; padding:14px; }
+  .p h3 { font-size:15px; margin:0 0 6px; } .p .c { font-size:12px; color:#8a7f75; } .p .d { font-size:13px; color:#55504b; margin-top:8px; }
+</style>
+</head>
+<body>
+<header><b>Demo Store</b><div id="ai-search"></div></header>
+<main>
+  <p class="hint">This page is a plain web page with the search box pasted in. Try:
+    <code>comfy grey sofa for a small living room</code> <code>bar stool with backrest</code> <code>kala office chair</code>
+    <code>outdoor dining set for 6 under 900</code></p>
+  <div id="title"></div>
+  <div class="grid" id="grid"></div>
+</main>
+<script src="/widget.js"></script>
+<script>
+  // The demo takes the store's public key from ?key=... (the Install tab links here with it).
+  const key = new URLSearchParams(location.search).get("key") || localStorage.getItem("ais_demo_key");
+  if (!key) {
+    document.getElementById("title").innerHTML = "<p>Open this page from the dashboard's Install tab, or add <code>?key=pk_...</code> to the address.</p>";
+  } else {
+    localStorage.setItem("ais_demo_key", key);
+    const box = AIStoreSearch.mount("#ai-search", { key, api: location.origin, limit: 8, openLinks: false });
+    const host = document.getElementById("ai-search");
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    host.addEventListener("aisearch:results", (e) => {
+      const r = e.detail;
+      document.getElementById("title").innerHTML = `<h2>${r.total} results for “${esc(r.query)}”</h2>`;
+      document.getElementById("grid").innerHTML = r.results.map((p) => `<div class="p"><h3>${esc(p.title)}</h3><div class="c">${esc(p.product_class)}</div><div class="d">${esc(p.snippet)}…</div></div>`).join("");
+    });
+    document.querySelectorAll(".hint code").forEach((c) => c.addEventListener("click", () => box.run(c.textContent)));
+  }
+</script>
+</body>
+</html>

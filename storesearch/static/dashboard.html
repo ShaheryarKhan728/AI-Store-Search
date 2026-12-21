@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Store Search · Dashboard</title>
+<style>
+  :root { --fg:#1d1d1f; --muted:#6e6e78; --line:#e3e3e8; --bg:#f7f7f9; --accent:#5b5bd6; --ok:#1a7f37; --warn:#9a6700; --bad:#c62828; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--fg); background:var(--bg); }
+  header { display:flex; align-items:center; gap:16px; padding:12px 20px; background:#fff; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header h1 { font-size:16px; margin:0; }
+  nav button { background:none; border:0; padding:8px 12px; border-radius:8px; cursor:pointer; font:inherit; color:var(--muted); }
+  nav button.on { background:#eef0ff; color:#3b3bb0; font-weight:600; }
+  main { max-width:1100px; margin:20px auto; padding:0 20px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:16px; }
+  .card h2 { font-size:15px; margin:0 0 10px; }
+  .card h3 { font-size:14px; margin:14px 0 6px; }
+  label { display:block; font-size:12px; color:var(--muted); margin:8px 0 3px; }
+  input, select, textarea { font:inherit; width:100%; padding:7px 9px; border:1px solid #c9c9cf; border-radius:8px; background:#fff; }
+  textarea { font-family: ui-monospace, Menlo, Consolas, monospace; font-size:12px; min-height:60px; }
+  .row { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px; }
+  button.btn { font:inherit; padding:7px 14px; border-radius:8px; border:1px solid #c9c9cf; background:#fff; cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button:disabled { opacity:.5; cursor:default; }
+  .actions { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; align-items:center; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:500; }
+  .muted { color:var(--muted); } .ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); }
+  pre { background:#f4f4f8; padding:10px; border-radius:8px; overflow:auto; font-size:12px; white-space:pre-wrap; word-break:break-word; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; background:#f0f0f3; }
+  .bar { height:6px; background:#eee; border-radius:3px; overflow:hidden; margin-top:4px; } .bar > div { height:100%; background:var(--accent); }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>AI Store Search</h1>
+  <nav id="tabs">
+    <button data-tab="stores" class="on">Stores</button>
+    <button data-tab="searches">Searches</button>
+    <button data-tab="models">Models</button>
+    <button data-tab="quality">Quality</button>
+    <button data-tab="install">Install</button>
+  </nav>
+  <span style="flex:1"></span>
+  <label style="margin:0">Store</label>
+  <select id="store" style="width:auto"></select>
+</header>
+<main>
+  <div id="login" class="card hidden">
+    <h2>Sign in</h2>
+    <label for="token">Admin token (STORESEARCH_ADMIN_TOKEN on the server)</label>
+    <input id="token" type="password" autocomplete="current-password">
+    <div class="actions"><button class="btn primary" id="save-token">Continue</button><span id="login-msg" class="bad"></span></div>
+  </div>
+  <section id="tab-stores"></section>
+  <section id="tab-searches" class="hidden"></section>
+  <section id="tab-models" class="hidden"></section>
+  <section id="tab-quality" class="hidden"></section>
+  <section id="tab-install" class="hidden"></section>
+</main>
+<script src="/static/dashboard.js"></script>
+</body>
+</html>
