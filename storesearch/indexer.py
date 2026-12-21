@@ -6,11 +6,13 @@ background while search keeps using the old one, then search switches over in on
 from __future__ import annotations
 
 import json
+import re
 import logging
 import time
 from pathlib import Path
 
 import numpy as np
+from psycopg.conninfo import conninfo_to_dict
 
 from . import settings_store
 from .config import get_settings
@@ -21,7 +23,11 @@ log = logging.getLogger(__name__)
 
 
 def _state_path(index_id: int) -> Path:
-    return get_settings().data_dir / "models" / f"index_{index_id}.pkl"
+    """Where a fitted built-in model is kept. Namespaced by database so two databases
+    sharing one data folder (e.g. the test database) never overwrite each other's files."""
+    s = get_settings()
+    dbname = conninfo_to_dict(s.database_url).get("dbname") or "default"
+    return s.data_dir / "models" / re.sub(r"[^A-Za-z0-9_.-]", "_", dbname) / f"index_{index_id}.pkl"
 
 
 def index_config(idx: dict) -> EmbeddingConfig:

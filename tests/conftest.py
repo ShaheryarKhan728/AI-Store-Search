@@ -1,4 +1,5 @@
 import os
+import tempfile
 import time
 
 import psycopg
@@ -14,7 +15,7 @@ def pytest_configure(config):
         c.execute(f"CREATE DATABASE {TEST_DB}")
     os.environ["STORESEARCH_DATABASE_URL"] = BASE.rsplit("/", 1)[0] + "/" + TEST_DB
     os.environ["STORESEARCH_ADMIN_TOKEN"] = "test-token"
-    os.environ.setdefault("STORESEARCH_DATA_DIR", "/tmp/storesearch-test")
+    os.environ["STORESEARCH_DATA_DIR"] = os.path.join(tempfile.gettempdir(), "storesearch-test")  # never share files with a real data folder
 
 
 @pytest.fixture(scope="session")
