@@ -147,8 +147,12 @@ class BuiltinLSAEmbedder(Embedder):
             ("w", TfidfVectorizer(sublinear_tf=True, min_df=2, ngram_range=(1, 2), max_features=100_000, stop_words="english")),
             ("c", TfidfVectorizer(sublinear_tf=True, analyzer="char_wb", ngram_range=(3, 4), min_df=3, max_features=60_000)),
         ])
-        self.pipe = make_pipeline(feats, TruncatedSVD(n_components=self.dim, random_state=0))
-        self.pipe.fit(texts)
+        X = feats.fit_transform(texts)
+        # small catalogues have fewer features than the requested size
+        n = max(2, min(self.dim, X.shape[1] - 1, X.shape[0] - 1))
+        svd = TruncatedSVD(n_components=n, random_state=0).fit(X)
+        self.pipe = make_pipeline(feats, svd)
+        self.dim = n
         if self.state_path:
             self.state_path.parent.mkdir(parents=True, exist_ok=True)
             with open(self.state_path, "wb") as f:

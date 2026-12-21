@@ -118,10 +118,10 @@ async function renderSearches() {
     <div class="card"><h2>Try a search</h2><div class="row"><input id="try-q" placeholder="e.g. comfy grey sofa for a small flat"></div>
       <div class="actions"><button class="btn primary" id="try-go">Search</button></div><div id="try-out"></div></div>
     <div class="card"><h2>Last 30 days</h2>
-      <p>${t.searches ?? 0} searches · ${t.zero_result ?? 0} found nothing · typical speed ${fmt(t.p50_ms, 0)} ms (slowest 5%: ${fmt(t.p95_ms, 0)} ms)</p>
+      <p>${t.searches ?? 0} searches · ${t.zero_result ?? 0} had no word match · typical speed ${fmt(t.p50_ms, 0)} ms (slowest 5%: ${fmt(t.p95_ms, 0)} ms)</p>
       <div class="row">
         <div><h3>Top searches</h3><table><tr><th>Search</th><th>Times</th></tr>${a.top.map((r: Json) => `<tr><td>${esc(r.query)}</td><td>${r.n}</td></tr>`).join("")}</table></div>
-        <div><h3>Searches that found nothing</h3><table><tr><th>Search</th><th>Times</th></tr>${a.zero_results.map((r: Json) => `<tr><td>${esc(r.query)}</td><td>${r.n}</td></tr>`).join("") || '<tr><td class="muted" colspan="2">None</td></tr>'}</table></div>
+        <div><h3>Searches with no word match (add synonyms or products)</h3><table><tr><th>Search</th><th>Times</th></tr>${a.zero_results.map((r: Json) => `<tr><td>${esc(r.query)}</td><td>${r.n}</td></tr>`).join("") || '<tr><td class="muted" colspan="2">None</td></tr>'}</table></div>
       </div></div>`;
   $("#try-go").onclick = async () => {
     const q = $<HTMLInputElement>("#try-q").value;
@@ -165,6 +165,7 @@ const SEARCH_HELP: Record<string, string> = {
   rerank_top_n: "How many top results the reranker re-sorts",
   llm_min_words: "Searches shorter than this skip the filter reader",
   ef_search: "Vector index search breadth",
+  min_similarity: "Drop meaning matches below this similarity (0 = off)",
 };
 
 async function renderModels() {

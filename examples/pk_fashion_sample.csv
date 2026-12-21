@@ -1,0 +1,21 @@
+id,title,description,category,product_class,brand,price,color,fabric,season,url
+pk-001,Black embroidered lawn 3 piece suit,Unstitched three piece lawn suit with embroidered front and chiffon dupatta. Light and breathable for summer.,Women / Unstitched / Lawn,Lawn Suits,Sample Brand A,4500,black,lawn,summer,https://example.com/p/pk-001
+pk-002,Pastel pink printed lawn 2 piece,Digital printed lawn shirt with dyed trouser. Soft pastel colours for hot days.,Women / Unstitched / Lawn,Lawn Suits,Sample Brand B,2900,pink,lawn,summer,https://example.com/p/pk-002
+pk-003,Mint green lawn suit with chiffon dupatta,Three piece lawn suit in mint green with printed chiffon dupatta.,Women / Unstitched / Lawn,Lawn Suits,Sample Brand A,5200,green,lawn,summer,https://example.com/p/pk-003
+pk-004,White cotton kurta for men,Plain white cotton kurta with mandarin collar. Everyday wear and Friday prayers.,Men / Kurta,Kurtas,Sample Brand C,3200,white,cotton,all season,https://example.com/p/pk-004
+pk-005,Black wash and wear shalwar kameez,Easy care wash and wear shalwar kameez for men in black.,Men / Shalwar Kameez,Shalwar Kameez,Sample Brand C,4200,black,wash and wear,all season,https://example.com/p/pk-005
+pk-006,Navy blue khaddar winter suit,Warm khaddar three piece suit for women with printed shawl.,Women / Unstitched / Winter,Winter Suits,Sample Brand B,6800,navy,khaddar,winter,https://example.com/p/pk-006
+pk-007,Maroon velvet bridal shawl,Heavy embroidered velvet shawl for weddings and formal events.,Women / Shawls,Shawls,Sample Brand D,12500,maroon,velvet,winter,https://example.com/p/pk-007
+pk-008,Grey wool men's shawl,Soft wool shawl in grey for cold evenings.,Men / Shawls,Shawls,Sample Brand D,5600,grey,wool,winter,https://example.com/p/pk-008
+pk-009,Gold khussa for women,Hand made leather khussa with golden thread work. Comfortable flat shoes for weddings.,Women / Shoes / Khussa,Khussa,Sample Brand E,2500,gold,leather,all season,https://example.com/p/pk-009
+pk-010,Black leather peshawari chappal,Traditional Peshawari chappal in black leather with a sturdy sole.,Men / Shoes / Chappal,Chappals,Sample Brand E,3800,black,leather,all season,https://example.com/p/pk-010
+pk-011,Brown leather sandals for men,Casual brown sandals with cushioned footbed for summer.,Men / Shoes / Sandals,Sandals,Sample Brand E,2700,brown,leather,summer,https://example.com/p/pk-011
+pk-012,White running shoes,Lightweight running shoes with breathable mesh upper.,Unisex / Shoes / Sports,Sports Shoes,Sample Brand F,7900,white,mesh,all season,https://example.com/p/pk-012
+pk-013,Black running shoes with cushioning,Comfortable black running shoes with extra cushioning for long runs.,Unisex / Shoes / Sports,Sports Shoes,Sample Brand F,4800,black,mesh,all season,https://example.com/p/pk-013
+pk-014,Yellow mehndi frock,Flared yellow frock with mirror work for mehndi functions.,Women / Formal,Formal Dresses,Sample Brand A,9800,yellow,chiffon,all season,https://example.com/p/pk-014
+pk-015,Red bridal lehenga,Heavily embellished red lehenga with dupatta for the wedding day.,Women / Bridal,Bridal Wear,Sample Brand D,85000,red,silk,all season,https://example.com/p/pk-015
+pk-016,Sky blue cotton kids kurta,Soft cotton kurta for boys aged 4 to 10 in sky blue.,Kids / Boys / Kurta,Kids Kurtas,Sample Brand C,1800,blue,cotton,summer,https://example.com/p/pk-016
+pk-017,Pink party frock for girls,Net frock with sequins for girls' parties and Eid.,Kids / Girls / Frocks,Kids Frocks,Sample Brand B,3500,pink,net,all season,https://example.com/p/pk-017
+pk-018,Black abaya with embroidery,Flowing black nida abaya with subtle sleeve embroidery.,Women / Abaya,Abayas,Sample Brand G,7500,black,nida,all season,https://example.com/p/pk-018
+pk-019,Beige linen trousers for women,Wide leg linen trousers in beige. Cool for summer offices.,Women / Bottoms,Trousers,Sample Brand B,2200,beige,linen,summer,https://example.com/p/pk-019
+pk-020,Olive cotton waistcoat for men,Slim fit cotton waistcoat to wear over kurta at events.,Men / Waistcoats,Waistcoats,Sample Brand C,4900,olive,cotton,all season,https://example.com/p/pk-020

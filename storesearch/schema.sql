@@ -76,6 +76,7 @@ CREATE TABLE IF NOT EXISTS search_log (
     query        text NOT NULL,
     filters      jsonb NOT NULL DEFAULT '{}',
     result_count int NOT NULL,
+    keyword_hits int NOT NULL DEFAULT 0,  -- products containing the shopper's words; 0 = vocabulary gap
     latency_ms   int NOT NULL,
     created_at   timestamptz NOT NULL DEFAULT now()
 );

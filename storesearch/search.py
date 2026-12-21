@@ -100,18 +100,19 @@ def keyword_search(c, store_id: int, text: str, f: QueryFilters, k: int) -> list
     return [r["id"] for r in rows]
 
 
-def vector_search(c, idx: dict, qvec, f: QueryFilters, k: int, ef: int) -> list[int]:
+def vector_search(c, idx: dict, qvec, f: QueryFilters, k: int, ef: int, min_sim: float = 0.0) -> list[int]:
     psql, pargs = _price_sql(f)
     c.execute(f"SET hnsw.ef_search = {int(ef)}")
     if psql:
         rows = c.execute(
-            f"SELECT e.product_id AS id FROM {idx['table_name']} e JOIN products p ON p.id = e.product_id WHERE true {psql} "
-            f"ORDER BY e.embedding <=> %s LIMIT %s",
-            (*pargs, qvec, k),
+            f"SELECT e.product_id AS id, 1 - (e.embedding <=> %s) AS sim FROM {idx['table_name']} e JOIN products p ON p.id = e.product_id "
+            f"WHERE true {psql} ORDER BY e.embedding <=> %s LIMIT %s",
+            (qvec, *pargs, qvec, k),
         ).fetchall()
     else:
-        rows = c.execute(f"SELECT product_id AS id FROM {idx['table_name']} ORDER BY embedding <=> %s LIMIT %s", (qvec, k)).fetchall()
-    return [r["id"] for r in rows]
+        rows = c.execute(f"SELECT product_id AS id, 1 - (embedding <=> %s) AS sim FROM {idx['table_name']} ORDER BY embedding <=> %s LIMIT %s",
+                         (qvec, qvec, k)).fetchall()
+    return [r["id"] for r in rows if r["sim"] >= min_sim]
 
 
 def _fuse(kw: list[int], vec: list[int], opt: dict) -> dict[int, float]:
@@ -152,7 +153,7 @@ def search(store_id: int, query: str, limit: int = 20, offset: int = 0, override
 
     timings: dict[str, float] = {}
     if not query:
-        return {"query": query, "filters": None, "results": [], "total": 0, "timings_ms": {}}
+        return {"query": query, "filters": None, "results": [], "total": 0, "keyword_hits": 0, "timings_ms": {}}
 
     cats = store_categories(store_id)
     t = time.perf_counter()
@@ -175,7 +176,7 @@ def search(store_id: int, query: str, limit: int = 20, offset: int = 0, override
             kw = keyword_search(c, store_id, f.search_text, f, k) if float(opt["w_keyword"]) > 0 else []
             timings["keyword"] = (time.perf_counter() - t1) * 1000
             t1 = time.perf_counter()
-            vec = vector_search(c, idx, qvec, f, k, int(opt["ef_search"])) if qvec is not None else []
+            vec = vector_search(c, idx, qvec, f, k, int(opt["ef_search"]), float(opt.get("min_similarity", 0))) if qvec is not None else []
             timings["vector"] = (time.perf_counter() - t1) * 1000
         return kw, vec
 
@@ -255,6 +256,7 @@ def search(store_id: int, query: str, limit: int = 20, offset: int = 0, override
         "filters": filters.to_dict(),
         "results": results,
         "total": len(ranked),
+        "keyword_hits": len(kw),
         "models": {"embedding": (idx["model"] or idx["provider"]) if idx else None, "reranker": reranker_used,
                    "llm": llm_cfg["model"] or llm_cfg["provider"]},
         "timings_ms": {k: round(v, 1) for k, v in timings.items()},
@@ -272,8 +274,9 @@ def search(store_id: int, query: str, limit: int = 20, offset: int = 0, override
 def _log(store_id: int, query: str, res: dict):
     try:
         with conn() as c:
-            c.execute("INSERT INTO search_log (store_id, query, filters, result_count, latency_ms) VALUES (%s,%s,%s,%s,%s)",
-                      (store_id, query, json.dumps(res.get("filters") or {}), res["total"], int(res["timings_ms"].get("total", 0))))
+            c.execute("INSERT INTO search_log (store_id, query, filters, result_count, keyword_hits, latency_ms) VALUES (%s,%s,%s,%s,%s,%s)",
+                      (store_id, query, json.dumps(res.get("filters") or {}), res["total"], res.get("keyword_hits", 0),
+                       int(res["timings_ms"].get("total", 0))))
     except Exception as e:
         log.warning("could not log search: %s", e)
 
@@ -286,10 +289,10 @@ def analytics(store_id: int, days: int = 30, limit: int = 20) -> dict:
             (store_id, days, limit)).fetchall()
         zero = c.execute(
             "SELECT lower(query) AS query, count(*) AS n, max(created_at) AS last FROM search_log "
-            "WHERE store_id=%s AND result_count=0 AND created_at > now() - make_interval(days => %s) GROUP BY 1 ORDER BY n DESC LIMIT %s",
+            "WHERE store_id=%s AND (result_count=0 OR keyword_hits=0) AND created_at > now() - make_interval(days => %s) GROUP BY 1 ORDER BY n DESC LIMIT %s",
             (store_id, days, limit)).fetchall()
         totals = c.execute(
-            "SELECT count(*) AS searches, count(*) FILTER (WHERE result_count=0) AS zero_result, "
+            "SELECT count(*) AS searches, count(*) FILTER (WHERE result_count=0 OR keyword_hits=0) AS zero_result, "
             "percentile_cont(0.5) WITHIN GROUP (ORDER BY latency_ms) AS p50_ms, percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms) AS p95_ms "
             "FROM search_log WHERE store_id=%s AND created_at > now() - make_interval(days => %s)", (store_id, days)).fetchone()
     return {"top": top, "zero_results": zero, "totals": totals}

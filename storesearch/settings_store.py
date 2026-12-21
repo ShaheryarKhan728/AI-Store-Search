@@ -37,6 +37,7 @@ SEARCH_DEFAULTS = {
     "rerank_top_n": 30,     # how many top results the reranker re-sorts
     "llm_min_words": 3,     # shorter searches skip the AI filter reader
     "ef_search": 200,       # vector index search breadth
+    "min_similarity": 0.0,  # drop meaning-search hits below this cosine similarity (0 = keep all; tune per model)
 }
 
 
