@@ -1,0 +1,49 @@
+id,title,description,category,product_class,brand,price,color,fabric,season,occasion
+ss-001,Black embroidered lawn 3 piece suit,Unstitched three piece lawn suit with an embroidered front and a chiffon dupatta. Light and breathable for hot summer days.,Women / Unstitched / Lawn,Lawn Suits,Studio Ek,4500,black,lawn,summer,everyday
+ss-002,Pastel pink printed lawn 2 piece,Digital printed lawn shirt with a dyed trouser. Soft pastel colours for hot days and office wear.,Women / Unstitched / Lawn,Lawn Suits,Studio Do,2900,pink,lawn,summer,office
+ss-003,Mint green lawn suit with chiffon dupatta,Three piece lawn suit in mint green with a printed chiffon dupatta. Easy summer wear.,Women / Unstitched / Lawn,Lawn Suits,Studio Ek,5200,green,lawn,summer,everyday
+ss-004,Mustard block print lawn kurta,Stitched lawn kurta with hand block print in mustard and indigo. Relaxed straight cut.,Women / Ready to wear / Kurta,Kurtas,Studio Teen,3400,yellow,lawn,summer,everyday
+ss-005,Ivory chikankari cotton kurta,Hand embroidered chikankari kurta in soft cotton. Light enough for summer and smart enough for a lunch.,Women / Ready to wear / Kurta,Kurtas,Studio Do,6800,cream,cotton,summer,casual
+ss-006,Indigo ajrak print shirt,Cotton shirt with traditional ajrak block print in deep indigo and red. Loose fit.,Women / Ready to wear / Shirt,Kurtas,Studio Teen,3900,blue,cotton,all season,casual
+ss-007,Maroon velvet shawl with zari border,Warm velvet shawl with a golden zari border. For winter weddings and evening events.,Women / Shawls,Shawls,Studio Char,8500,maroon,velvet,winter,wedding
+ss-008,Grey pashmina shawl,Soft hand woven pashmina shawl in plain grey. Warm and very light.,Unisex / Shawls,Shawls,Studio Char,12500,grey,pashmina,winter,everyday
+ss-009,Red bridal lehenga with dabka work,Heavy bridal lehenga in deep red with dabka and zardozi hand work and a net dupatta.,Women / Formal / Bridal,Bridal Wear,Studio Paanch,185000,red,raw silk,all season,wedding
+ss-010,Gold tissue sharara set,Formal sharara set in gold tissue with a short embroidered shirt. For mehndi and walima.,Women / Formal / Sharara,Formal Wear,Studio Paanch,42000,gold,tissue,all season,wedding
+ss-011,Emerald silk formal suit,Three piece raw silk suit in emerald green with a hand embellished neckline and organza dupatta.,Women / Formal / Suits,Formal Wear,Studio Paanch,24500,green,raw silk,all season,eid
+ss-012,Peach organza dupatta suit,Pastel peach chiffon shirt with an organza dupatta and light pearl work. Good for an Eid lunch.,Women / Formal / Suits,Formal Wear,Studio Do,14800,peach,chiffon,all season,eid
+ss-013,White cotton kurta for men,Plain white cotton kurta with a mandarin collar. Everyday wear and Friday prayers.,Men / Kurta,Men Kurtas,Studio Ek,3200,white,cotton,all season,everyday
+ss-014,Black wash and wear shalwar kameez,Wash and wear shalwar kameez in black. Does not crease much and dries fast.,Men / Shalwar Kameez,Men Shalwar Kameez,Studio Teen,4800,black,wash and wear,all season,everyday
+ss-015,Sky blue linen kurta for men,Linen blend kurta in light sky blue with side pockets. Cool in hot weather.,Men / Kurta,Men Kurtas,Studio Do,4200,blue,linen,summer,casual
+ss-016,Navy embroidered kurta for Eid,Cotton silk kurta in navy with tonal embroidery on the collar and placket. Made for Eid.,Men / Kurta,Men Kurtas,Studio Paanch,7900,navy,cotton silk,all season,eid
+ss-017,Cream wool waistcoat,Fitted wool blend waistcoat in cream with horn buttons. Wear it over a kurta for events.,Men / Waistcoats,Waistcoats,Studio Char,6500,cream,wool,winter,wedding
+ss-018,Charcoal grey waistcoat,Slim waistcoat in charcoal grey suiting fabric. Office and formal dinners.,Men / Waistcoats,Waistcoats,Studio Teen,5500,grey,suiting,all season,formal
+ss-019,Ivory groom sherwani,Ivory jamawar sherwani with gold buttons and a matching churidar. For the barat.,Men / Formal / Sherwani,Sherwanis,Studio Paanch,95000,cream,jamawar,all season,wedding
+ss-020,Brown karakul cap,Classic karakul style cap in brown. Pairs with a sherwani or waistcoat.,Men / Accessories,Caps,Studio Char,3800,brown,karakul,winter,wedding
+ss-021,White Emirati kandura,Classic white kandura in a smooth poly cotton blend with a tassel at the neck.,Men / Gulf / Kandura,Kanduras,Studio Saat,9500,white,poly cotton,all season,everyday
+ss-022,Beige Saudi thobe with collar,Saudi style thobe in light beige with a stand collar and cufflinks. Smart for office and Friday.,Men / Gulf / Thobe,Kanduras,Studio Saat,8800,beige,poly cotton,all season,office
+ss-023,Black nida abaya with lace edge,Flowy black abaya in nida fabric with a thin lace edge on the sleeves. Comes with a shayla.,Women / Gulf / Abaya,Abayas,Studio Saat,11500,black,nida,all season,everyday
+ss-024,Olive linen open abaya,Open front abaya in olive linen with patch pockets. Light and easy for daytime.,Women / Gulf / Abaya,Abayas,Studio Saat,9900,green,linen,summer,casual
+ss-025,Lavender embellished kaftan,Kaftan in lavender crepe with crystal work at the neckline. For an evening dinner or Eid.,Women / Gulf / Kaftan,Kaftans,Studio Saat,16500,purple,crepe,all season,eid
+ss-026,Turquoise printed jalabiya,Long jalabiya in turquoise with a printed border. Comfortable for home and gatherings.,Women / Gulf / Jalabiya,Kaftans,Studio Saat,6900,turquoise,viscose,summer,casual
+ss-027,Gold embroidered khussa,Hand made leather khussa with gold thread embroidery. Soft sole.,Women / Shoes / Khussa,Khussas,Studio Chhe,3600,gold,leather,all season,wedding
+ss-028,Black men's khussa,Plain black leather khussa for men. Goes with kurta and shalwar kameez.,Men / Shoes / Khussa,Khussas,Studio Chhe,3200,black,leather,all season,everyday
+ss-029,Brown Peshawari chappal,Hand stitched Peshawari chappal in brown leather with a tyre sole.,Men / Shoes / Chappal,Chappals,Studio Chhe,4500,brown,leather,all season,everyday
+ss-030,Tan leather sandals for women,Flat leather sandals in tan with a cross strap. Everyday summer wear.,Women / Shoes / Sandals,Sandals,Studio Chhe,2800,beige,leather,summer,everyday
+ss-031,Silver jhumka earrings,Oxidised silver jhumka earrings with small bells. Light to wear all day.,Women / Jewellery / Earrings,Jewellery,Studio Aath,2200,silver,silver,all season,casual
+ss-032,Kundan choker set,Kundan choker necklace with matching earrings in gold tone. For weddings and mehndi.,Women / Jewellery / Sets,Jewellery,Studio Aath,9800,gold,kundan,all season,wedding
+ss-033,Glass bangles set of 24,Set of 24 glass bangles in mixed colours. A Chand Raat favourite.,Women / Jewellery / Bangles,Jewellery,Studio Aath,900,multicolor,glass,all season,eid
+ss-034,Embroidered potli clutch,Small potli bag in raw silk with mirror work and a drawstring. Fits a phone and keys.,Women / Bags,Bags,Studio Aath,2600,maroon,raw silk,all season,wedding
+ss-035,Black leather tote bag,Roomy tote in black leather with an inner zip pocket. Fits a laptop for office.,Women / Bags,Bags,Studio Aath,7500,black,leather,all season,office
+ss-036,Kids white kurta pajama,Cotton kurta pajama set for boys in white. Sizes 2 to 12 years. Eid and Friday.,Kids / Boys,Kids Wear,Studio Nau,2400,white,cotton,all season,eid
+ss-037,Girls pink frock with gota,Cotton silk frock for girls in pink with gota lace. Sizes 2 to 10 years.,Kids / Girls,Kids Wear,Studio Nau,3100,pink,cotton silk,all season,eid
+ss-038,Kids yellow lehenga for mehndi,Bright yellow lehenga set for girls with mirror work. Made for mehndi night.,Kids / Girls,Kids Wear,Studio Nau,5600,yellow,raw silk,all season,wedding
+ss-039,Printed silk scarf,Square silk scarf with a printed Mughal garden motif. Wear as a head scarf or on a bag.,Women / Accessories,Scarves,Studio Aath,3300,multicolor,silk,all season,casual
+ss-040,Black chiffon dupatta,Plain black chiffon dupatta with a thin lace border. Goes with almost anything.,Women / Dupattas,Dupattas,Studio Ek,1500,black,chiffon,all season,everyday
+ss-041,Rust khaddar 3 piece suit,Unstitched winter khaddar suit in rust orange with a printed khaddar dupatta.,Women / Unstitched / Khaddar,Winter Suits,Studio Ek,4900,orange,khaddar,winter,everyday
+ss-042,Teal karandi suit,Warm karandi three piece suit in teal with a woven shawl dupatta.,Women / Unstitched / Karandi,Winter Suits,Studio Do,7200,teal,karandi,winter,everyday
+ss-043,Brown men's shawl,Wool blend men's shawl in plain brown. Light enough to wear over a kurta.,Men / Shawls,Shawls,Studio Char,6200,brown,wool,winter,everyday
+ss-044,Off white prayer mat,Soft velvet prayer mat in off white with a woven arch. Folds flat for travel.,Home / Prayer,Home,Studio Nau,2900,cream,velvet,all season,everyday
+ss-045,Mehndi green dupatta with gota,Bright green chiffon dupatta with gota and tassels. For mehndi.,Women / Dupattas,Dupattas,Studio Do,2700,green,chiffon,all season,wedding
+ss-046,Blush pink bridal walima gown,Floor length gown in blush pink net with silver hand work. For the walima.,Women / Formal / Bridal,Bridal Wear,Studio Paanch,145000,pink,net,all season,wedding
+ss-047,White cotton co-ord set,Relaxed cotton co-ord with a long shirt and wide pants in white. For hot humid days.,Women / Ready to wear / Co-ord,Kurtas,Studio Teen,5900,white,cotton,summer,casual
+ss-048,Navy blue men's suiting shalwar kameez,Shalwar kameez in navy blue suiting fabric with a sherwani collar. Smart for formal events.,Men / Shalwar Kameez,Men Shalwar Kameez,Studio Paanch,8900,navy,suiting,winter,formal

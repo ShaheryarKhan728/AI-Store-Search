@@ -1,0 +1,19 @@
+{
+  "name": "ai-store-search-site",
+  "private": true,
+  "description": "Product site and reel page for AI Store Search. The site itself needs no build; these packages only refresh the files in vendor/ and fonts/.",
+  "scripts": {
+    "vendor": "sh tools/build-vendor.sh",
+    "serve": "python3 -m http.server 8765"
+  },
+  "devDependencies": {
+    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
+    "@fontsource/gulzar": "^5.3.1",
+    "@fontsource/shrikhand": "^5.3.1",
+    "@fontsource/sometype-mono": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "gsap": "^3.15.1",
+    "stemmer": "^2.0.1",
+    "three": "^0.188.0"
+  }
+}
