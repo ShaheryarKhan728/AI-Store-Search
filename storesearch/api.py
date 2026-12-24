@@ -258,7 +258,7 @@ def admin_test_model(body: TestIn):
             if cfg["provider"] in ("none", "rules"):
                 f = parse_rules(body.query, cats)
             else:
-                f = parse_llm(make_llm(settings_store.llm_config(cfg)), body.query, cats)
+                f = parse_llm(make_llm(settings_store.llm_config(cfg)), body.query, cats, rules=parse_rules(body.query, cats))
             return {"ok": True, "filters": f.to_dict(), "ms": round((time.perf_counter() - t) * 1000, 1)}
         if body.role == "search":
             if not body.store_id:

@@ -145,11 +145,23 @@ Return exactly these keys:
   "price_min": number or null, "price_max": number or null,
   "colors": list of colours the shopper wants, using only these names: {colors},
   "category": one name copied exactly from CATEGORIES that the shopper is clearly asking for, or null.
-Only include what the shopper actually said. Searches may be in English, Urdu or Roman Urdu
-("5000 se kam" means price_max 5000, "kala" means black). Never invent values."""
+Only include what the shopper actually said. Never invent values. Searches may be in English, Urdu or
+Roman Urdu. "under", "below", "se kam", "tak" set price_max; "above", "over", "se zyada" set price_min;
+"20k" means 20000.
+Examples, with CATEGORIES: Sofas | Lawn Suits | Beds | Rugs | Table Lamps:
+  "black couch under 5000" -> {{"search_text": "black couch", "price_min": null, "price_max": 5000, "colors": ["black"], "category": "Sofas"}}
+  "kala lawn suit 5000 se kam" -> {{"search_text": "kala lawn suit", "price_min": null, "price_max": 5000, "colors": ["black"], "category": "Lawn Suits"}}
+  "bed 20k tak" -> {{"search_text": "bed", "price_min": null, "price_max": 20000, "colors": [], "category": "Beds"}}
+  "carpet above 3000" -> {{"search_text": "carpet", "price_min": 3000, "price_max": null, "colors": [], "category": "Rugs"}}
+  "lamp between 2000 and 4000" -> {{"search_text": "lamp", "price_min": 2000, "price_max": 4000, "colors": [], "category": "Table Lamps"}}
+  "soft carpet for the kids room" -> {{"search_text": "soft carpet for the kids room", "price_min": null, "price_max": null, "colors": [], "category": "Rugs"}}
+  "gift for my sister" -> {{"search_text": "gift for my sister", "price_min": null, "price_max": null, "colors": [], "category": null}}"""
 
 
-def parse_llm(llm: ChatLLM, query: str, categories: list[str]) -> QueryFilters:
+def parse_llm(llm: ChatLLM, query: str, categories: list[str], rules: QueryFilters | None = None) -> QueryFilters:
+    """Filters read by the LLM. With rules (the rule reader's result for the same search), the rules win for
+    price and colour whenever they found one, because small models get these wrong (e.g. reading "under 200"
+    as a minimum price); the LLM fills in what the rules missed, such as the category and looser wording."""
     sys = SYSTEM_PROMPT.format(colors=", ".join(CANONICAL_COLORS))
     user = "CATEGORIES: " + " | ".join(categories[:40]) + "\nSEARCH: " + query
     data = llm.complete_json(sys, user)
@@ -170,8 +182,26 @@ def parse_llm(llm: ChatLLM, query: str, categories: list[str]) -> QueryFilters:
     text = data.get("search_text") or query
     if not isinstance(text, str) or len(text) > 3 * len(query) + 20:
         text = query
-    return QueryFilters(search_text=text, price_min=num(data.get("price_min")), price_max=num(data.get("price_max")),
-                        colors=colors, category=cat, source="llm")
+    f = QueryFilters(search_text=text, price_min=num(data.get("price_min")), price_max=num(data.get("price_max")),
+                     colors=colors, category=cat, source="llm")
+    return merge_with_rules(f, rules) if rules is not None else f
+
+
+MAX_LLM_COLORS = 3
+
+
+def merge_with_rules(llm: QueryFilters, rules: QueryFilters) -> QueryFilters:
+    out = QueryFilters(**llm.to_dict())
+    if rules.price_min is not None or rules.price_max is not None:
+        out.price_min, out.price_max = rules.price_min, rules.price_max
+        out.search_text = rules.search_text  # the rules removed the price words they read
+    if rules.colors:
+        out.colors = list(rules.colors)
+    elif len(out.colors) > MAX_LLM_COLORS:
+        out.colors = []  # a long list the shopper never said is a guess, not a filter
+    if not out.category:
+        out.category = rules.category
+    return out
 
 
 def colors_from_text(*texts: str) -> list[str]:

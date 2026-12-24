@@ -111,6 +111,26 @@ def test_models_screen_llm_switch_with_fake_ollama(client, monkeypatch):
     assert len(calls) == n
 
 
+def test_rules_correct_llm_price_direction_and_missing_colour(client, monkeypatch):
+    """A small model read "below 5500" as a minimum price and missed "black"; the rules win for those fields."""
+    import storesearch.providers.llm as llm_mod
+
+    def handler(req: httpx.Request):
+        out = {"search_text": "black running shoes below 5500", "price_min": 5500, "price_max": None, "colors": [], "category": "Sports Shoes"}
+        return httpx.Response(200, json={"message": {"content": json.dumps(out)}})
+
+    monkeypatch.setattr(llm_mod, "client", lambda api_key="", timeout=60: httpx.Client(transport=httpx.MockTransport(handler)))
+    llm_mod._cache.clear()
+    client.put("/admin/models/llm", json={"provider": "ollama", "model": "qwen2.5:1.5b-instruct", "base_url": "http://ollama:11434"}, headers=ADMIN)
+    res = search(client, "black running shoes below 5500")
+    f = res["filters"]
+    assert f["source"] == "llm" and f["price_min"] is None and f["price_max"] == 5500 and f["colors"] == ["black"]
+    assert f["category"] == "Sports Shoes" and "5500" not in f["search_text"]
+    assert res["results"][0]["id"] == "pk-013" and all(r["price"] <= 5500 for r in res["results"])
+    t = client.post("/admin/models/test", json={"role": "llm", "query": "black running shoes below 5500", "store_id": state["id"]}, headers=ADMIN).json()
+    assert t["filters"]["price_max"] == 5500 and t["filters"]["price_min"] is None and t["filters"]["colors"] == ["black"]
+
+
 def test_llm_failure_falls_back_to_rules(client, monkeypatch):
     import storesearch.providers.llm as llm_mod
 

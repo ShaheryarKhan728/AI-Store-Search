@@ -194,7 +194,7 @@ def search(store_id: int, query: str, limit: int = 20, offset: int = 0, override
         t = time.perf_counter()
         try:
             llm = make_llm(settings_store.llm_config(llm_cfg))
-            lf = _drop_price_if_unpriced(store_id, parse_llm(llm, query, cand))
+            lf = _drop_price_if_unpriced(store_id, parse_llm(llm, query, cand, rules=filters))
             if (lf.price_min, lf.price_max) != (filters.price_min, filters.price_max):
                 filters = lf
                 kw, vec = retrieve(filters)

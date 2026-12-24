@@ -58,7 +58,7 @@ same sample for comparison.
 | Hybrid, meaning weight 0.3 | built-in offline | 0.726 | 0.352 | 0.208 | 0.458 | 0.896 | 69 ms | 77 ms |
 | **Hybrid, meaning weight 0.3** | **bge-m3** | **0.739** | 0.338 | 0.204 | 0.458 | 0.896 | 186 ms | 223 ms |
 | Hybrid + reranker | bge-m3 | 0.663 | **0.375** | 0.200 | 0.417 | 0.876 | 35.5 s | 37.9 s |
-| Hybrid + Qwen filter reader | bge-m3 | 0.700 | 0.360 | 0.200 | 0.458 | 0.877 | 3.4 s | 7.3 s |
+| Hybrid + Qwen filter reader | bge-m3 | 0.711 | 0.360 | 0.200 | 0.458 | 0.877 | 4.1 s | 5.1 s |
 
 What this shows:
 
@@ -70,10 +70,17 @@ What this shows:
 - The reranker puts the first Exact match higher (best MRR@10, 0.375) but lowers nDCG@10, so it pushes down Partial
   matches the labels give credit to. On this CPU it takes about 35 seconds a search, which is far too slow to use
   without a GPU.
-- The Qwen filter reader changes almost nothing, as with the rules: WANDS searches rarely name prices or colours, and
-  the catalogue has no prices. It adds about 3 seconds a search on this CPU. In a spot check, Qwen read
-  "black leather office chair under 200" as a minimum price of 200 and missed the colour, while the rules read it
-  correctly, so a 1.5B model is not reliable for prices.
+- The Qwen filter reader changes little, as with the rules: WANDS searches rarely name prices or colours, and the
+  catalogue has no prices. It adds about 4 seconds a search on this CPU. The row was scored after the price fix below
+  (0.700 before it, 0.711 after; with 24 searches that gap is within noise).
+- **Price bug found and fixed.** In a spot check, Qwen read "black leather office chair under 200" as a *minimum*
+  price of 200 and missed "black", while the rules read both correctly. Search used Qwen's filters in place of the
+  rules', so on a store with prices this would have filtered out the right products. Now the rules win for price and
+  colour whenever they find one, and Qwen fills in what the rules miss (mostly the category). The prompt also has short
+  examples ("under 5000", "5000 se kam", "20k tak", "above 3000", "between 2000 and 4000"), and a list of more than
+  three colours the rules did not find is dropped as a guess. Spot checks after the fix on eight searches (English and
+  Roman Urdu) gave the right price, colour and category for all of them. On its own Qwen still sometimes flipped
+  "20k tak" into a minimum price, which the rules corrected, so the rules remain the safety net for prices.
 - Before scoring, bge-m3 through Ollama was checked: vectors are identical when embedded alone or in a batch and
   match the stored index, and it ranks plain meaning searches correctly (for example "bed for two children" finds the
   bunk bed).
