@@ -24,16 +24,69 @@ What this shows:
   matters for searches like “black lawn suit under 5000”, which the tests check.
 - Latency is measured inside one process on a busy test machine and includes the database round trips.
 
-## Not measured yet: the recommended open models
+## Scores with bge-m3 through Ollama, on a 3,000-product sample
 
-`BAAI/bge-m3`, `BAAI/bge-reranker-v2-m3` and `qwen2.5:1.5b-instruct` could not be downloaded on the build machine
-(Hugging Face and Ollama were not reachable from it), so there are no scores for them yet. They are expected to lift the meaning-only and
-hybrid rows well above the offline numbers, but that is untested until they are run.
+Measured on 24 Dec 2026 on a laptop with an Intel Core i7-10810U (6 cores, 12 threads, 1.1 GHz base), 16 GB RAM and
+no GPU that the models can use (Intel UHD Graphics only), on Windows 11 with Ollama 0.40.25 running on the CPU.
 
-To fill them in on a machine that can download the models:
+Building the bge-m3 index through Ollama ran at about 1.1 products a second on this machine (46 minutes for 3,000
+products), so the full 42,994-product catalogue would take about 10 hours. These scores use a sample instead:
+
+```bash
+storesearch load-wands --store wands-3k --sample 3000 --seed 42
+```
+
+The sample takes WANDS test searches in a random order (seed 42) and keeps **every** product labelled for each one
+(Exact, Partial and Irrelevant), skipping a search when its products would take the total past 3,000. It holds 3,000
+products, 24 test searches and 3,460 labels (469 Exact). Keeping the near-miss products matters: a sample made of
+Exact matches only would make every set-up look better than it is. WANDS searches have a median of 215 labelled
+products each, so only 24 searches fit. **With 24 searches, differences of a few hundredths are within noise.**
+
+Models: `bge-m3` in Ollama (1,024 dimensions), `BAAI/bge-reranker-v2-m3` run in the process (top 30 re-sorted,
+max length 256), `qwen2.5:1.5b-instruct` in Ollama as the filter reader. The built-in offline model is scored on the
+same sample for comparison.
+
+| Set-up | Embeddings | nDCG@10 | MRR@10 | P@10 | Hit@10 | Recall@100 | p50 | p95 |
+|---|---|---|---|---|---|---|---|---|
+| Keyword only | (none) | 0.706 | 0.331 | 0.213 | 0.458 | 0.896 | 29 ms | 46 ms |
+| Meaning only | built-in offline | 0.631 | 0.297 | 0.150 | 0.417 | 0.785 | 48 ms | 51 ms |
+| Meaning only | bge-m3 | 0.593 | 0.304 | 0.150 | 0.375 | 0.798 | 159 ms | 193 ms |
+| Hybrid (equal weights) | built-in offline | 0.703 | 0.363 | 0.192 | 0.458 | 0.879 | 67 ms | 80 ms |
+| Hybrid (equal weights) | bge-m3 | 0.705 | 0.360 | 0.196 | 0.458 | 0.876 | 153 ms | 173 ms |
+| Hybrid + rule filter reader | built-in offline | 0.705 | 0.363 | 0.183 | 0.458 | 0.869 | 68 ms | 81 ms |
+| Hybrid + rule filter reader | bge-m3 | 0.702 | 0.360 | 0.171 | 0.458 | 0.865 | 193 ms | 219 ms |
+| Hybrid, meaning weight 0.3 | built-in offline | 0.726 | 0.352 | 0.208 | 0.458 | 0.896 | 69 ms | 77 ms |
+| **Hybrid, meaning weight 0.3** | **bge-m3** | **0.739** | 0.338 | 0.204 | 0.458 | 0.896 | 186 ms | 223 ms |
+| Hybrid + reranker | bge-m3 | 0.663 | **0.375** | 0.200 | 0.417 | 0.876 | 35.5 s | 37.9 s |
+| Hybrid + Qwen filter reader | bge-m3 | 0.700 | 0.360 | 0.200 | 0.458 | 0.877 | 3.4 s | 7.3 s |
+
+What this shows:
+
+- On this sample, bge-m3 does not beat the built-in model on its own. The check below rules out a broken set-up. The
+  built-in model is fitted to these same 3,000 products, and WANDS searches share most of their words with product
+  titles, which favours keyword-like matching. The full catalogue is still the fairer test.
+- Hybrid with the meaning weight at 0.3 is again the best set-up, as on the full catalogue with the offline model, and
+  bge-m3 gives the highest nDCG@10 here (0.739, against 0.726 offline and 0.706 keyword only).
+- The reranker puts the first Exact match higher (best MRR@10, 0.375) but lowers nDCG@10, so it pushes down Partial
+  matches the labels give credit to. On this CPU it takes about 35 seconds a search, which is far too slow to use
+  without a GPU.
+- The Qwen filter reader changes almost nothing, as with the rules: WANDS searches rarely name prices or colours, and
+  the catalogue has no prices. It adds about 3 seconds a search on this CPU. In a spot check, Qwen read
+  "black leather office chair under 200" as a minimum price of 200 and missed the colour, while the rules read it
+  correctly, so a 1.5B model is not reliable for prices.
+- Before scoring, bge-m3 through Ollama was checked: vectors are identical when embedded alone or in a batch and
+  match the stored index, and it ranks plain meaning searches correctly (for example "bed for two children" finds the
+  bunk bed).
+- Latency is measured inside one process on the same machine and includes the database round trips.
+
+## Not measured yet: the recommended models on the full catalogue
+
+The bge-m3 rows above are on the 3,000-product sample only. To score the full catalogue (about 10 hours of indexing on
+the CPU above; a GPU takes minutes):
 
 ```bash
 storesearch set-model embedding sentence_transformers --model BAAI/bge-m3 --options '{"max_seq_length": 256, "batch_size": 16}'
+# or through Ollama, as for the sample: storesearch set-model embedding ollama --model bge-m3 --base-url http://localhost:11434
 storesearch index --store wands-demo           # slow on a CPU for 43k products; a GPU takes minutes
 python scripts/compare.py --save-runs --extra '{"hybrid + reranker": {"reranker": {"provider": "cross_encoder", "model": "BAAI/bge-reranker-v2-m3"}, "llm": {"provider": "none"}}}'
 ```

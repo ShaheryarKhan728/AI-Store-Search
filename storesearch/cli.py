@@ -20,7 +20,10 @@ def main(argv=None):
     p = sub.add_parser("load-wands", help="create a demo store from the WANDS dataset with its test set")
     p.add_argument("--store", default="wands-demo")
     p.add_argument("--data", default=None, help="folder with product.csv, query.csv, label.csv (downloaded if missing)")
-    p.add_argument("--limit", type=int, default=None)
+    p.add_argument("--limit", type=int, default=None, help="only the first N rows of product.csv (most test labels then miss)")
+    p.add_argument("--sample", type=int, default=None,
+                   help="about N products: random test searches with every product labelled for them, and only those searches")
+    p.add_argument("--seed", type=int, default=42, help="random seed for --sample")
     p = sub.add_parser("index", help="build the meaning index for a store with the current embedding settings")
     p.add_argument("--store", default="wands-demo")
     p = sub.add_parser("eval", help="score search quality on the store's test set")
@@ -46,8 +49,11 @@ def main(argv=None):
         folder = Path(a.data) if a.data else get_settings().data_dir / "wands"
         wands.download(folder)
         st = catalog.get_store(slug=a.store) or catalog.create_store("WANDS demo store" if a.store == "wands-demo" else a.store, a.store, currency="USD")
-        n = wands.load_products(st["id"], folder, a.limit)
-        q = wands.load_test_set(st["id"], folder)
+        pids = qids = None
+        if a.sample:
+            pids, qids = wands.sample(folder, a.sample, a.seed)
+        n = wands.load_products(st["id"], folder, a.limit, only=pids)
+        q = wands.load_test_set(st["id"], folder, only=qids)
         print(f"store {st['slug']} (id {st['id']}): {n} products, {q} test searches")
         print(f"search key: {st['search_key']}\nadmin key:  {st['admin_key']}")
     elif a.cmd == "index":

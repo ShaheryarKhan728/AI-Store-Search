@@ -60,6 +60,8 @@ Load the demo data and score it (inside the container):
 
 ```bash
 docker compose exec api storesearch load-wands      # downloads WANDS and creates the "wands-demo" store
+# smaller and quicker to index on a CPU: about 3,000 products with every labelled product for the searches it keeps
+# docker compose exec api storesearch load-wands --store wands-3k --sample 3000 --seed 42
 docker compose exec api storesearch index           # builds the meaning index with the current model
 docker compose exec api storesearch eval --max-queries 100
 docker compose exec api python scripts/compare.py --save-runs   # keyword vs meaning vs hybrid, all 480 searches

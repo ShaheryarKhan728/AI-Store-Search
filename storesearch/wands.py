@@ -7,6 +7,7 @@ catalogue and the labelled searches as the quality test set.
 from __future__ import annotations
 
 import csv
+import random
 import sys
 import urllib.request
 from pathlib import Path
@@ -46,9 +47,33 @@ def _features(s: str) -> dict[str, str]:
     return out
 
 
-def load_products(store_id: int, folder: Path, limit: int | None = None) -> int:
+def sample(folder: Path, max_products: int, seed: int = 0) -> tuple[set[str], set[str]]:
+    """Pick test searches in random order and keep every product labelled for each one
+    (Exact, Partial and Irrelevant), skipping a search when its products would take the
+    total past max_products. Returns (product ids, query ids).
+
+    Taking the first rows of product.csv instead would leave out most labelled products,
+    so the scores would mean little; this keeps a small catalogue that still grades fairly.
+    """
+    labelled: dict[str, set[str]] = {}
+    for r in _rows(folder / "label.csv"):
+        labelled.setdefault(r["query_id"], set()).add(r["product_id"])
+    order = sorted(labelled)
+    random.Random(seed).shuffle(order)
+    products: set[str] = set()
+    queries: set[str] = set()
+    for q in order:
+        merged = products | labelled[q]
+        if len(merged) <= max_products:
+            products, queries = merged, queries | {q}
+    return products, queries
+
+
+def load_products(store_id: int, folder: Path, limit: int | None = None, only: set[str] | None = None) -> int:
     batch, n = [], 0
     for r in _rows(folder / "product.csv"):
+        if only is not None and r["product_id"] not in only:
+            continue
         batch.append(ProductIn(
             id=r["product_id"], title=r["product_name"].strip(), description=(r["product_description"] or "").strip(),
             category=(r["category hierarchy"] or "").strip(), product_class=(r["product_class"] or "").split("|")[0].strip(),
@@ -66,11 +91,13 @@ def load_products(store_id: int, folder: Path, limit: int | None = None) -> int:
     return n
 
 
-def load_test_set(store_id: int, folder: Path) -> int:
+def load_test_set(store_id: int, folder: Path, only: set[str] | None = None) -> int:
     with conn() as c:
         with c.transaction():
             qmap = {}
             for r in _rows(folder / "query.csv"):
+                if only is not None and r["query_id"] not in only:
+                    continue
                 row = c.execute(
                     "INSERT INTO eval_queries (store_id, external_id, query) VALUES (%s,%s,%s) "
                     "ON CONFLICT (store_id, external_id) DO UPDATE SET query=EXCLUDED.query RETURNING id",
