@@ -32,11 +32,15 @@ ADMIN = {"X-Admin-Token": "test-token"}
 
 
 def wait_jobs(timeout=120):
-    """Wait until background index builds and quality runs are finished."""
+    """Wait until background jobs (index builds, embedding uploaded products, quality runs) are finished."""
+    from storesearch.api import pending_jobs
     from storesearch.db import conn
 
     end = time.time() + timeout
     while time.time() < end:
+        if pending_jobs():
+            time.sleep(0.3)
+            continue
         with conn() as c:
             busy = c.execute(
                 "SELECT (SELECT count(*) FROM embedding_indexes WHERE status IN ('queued','building')) + "

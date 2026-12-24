@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import logging
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -33,6 +34,28 @@ from .search import analytics, clear_cache, search, store_categories
 log = logging.getLogger("storesearch")
 STATIC = Path(__file__).parent / "static"
 jobs = ThreadPoolExecutor(max_workers=1, thread_name_prefix="job")  # index builds and quality runs, one at a time
+_pending = 0  # background jobs queued or running, including ones not tracked in the database (embed_products)
+_pending_lock = threading.Lock()
+
+
+def submit_job(fn, *args):
+    global _pending
+    with _pending_lock:
+        _pending += 1
+
+    def done(_):
+        global _pending
+        with _pending_lock:
+            _pending -= 1
+
+    fut = jobs.submit(fn, *args)
+    fut.add_done_callback(done)
+    return fut
+
+
+def pending_jobs() -> int:
+    with _pending_lock:
+        return _pending
 
 app = FastAPI(title="AI Store Search", version="0.1.0")
 app.add_middleware(CORSMiddleware, allow_origins=[o.strip() for o in get_settings().cors_origins.split(",")],
@@ -89,10 +112,10 @@ def health():
 def _after_upload(store_id: int, ids: list[int]):
     clear_cache()
     if indexer.active_index(store_id):
-        jobs.submit(indexer.embed_products, store_id, ids)
+        submit_job(indexer.embed_products, store_id, ids)
     else:
         idx = indexer.queue_index(store_id)
-        jobs.submit(indexer.build_index, idx["id"])
+        submit_job(indexer.build_index, idx["id"])
 
 
 @app.post("/v1/products")
@@ -195,7 +218,7 @@ def admin_save_model(role: str, body: ModelIn):
         for s in catalog.list_stores():
             if s["product_count"] and not indexer.index_matches_settings(indexer.active_index(s["id"])):
                 idx = indexer.queue_index(s["id"])
-                jobs.submit(indexer.build_index, idx["id"])
+                submit_job(indexer.build_index, idx["id"])
                 rebuilds.append(idx["id"])
     return {"saved": role, "rebuilds_started": rebuilds}
 
@@ -257,7 +280,7 @@ def admin_indexes(store_id: int | None = None):
 @app.post("/admin/stores/{store_id}/reindex", dependencies=[Depends(operator)])
 def admin_reindex(store_id: int):
     idx = indexer.queue_index(store_id)
-    jobs.submit(indexer.build_index, idx["id"])
+    submit_job(indexer.build_index, idx["id"])
     return idx
 
 
@@ -270,7 +293,7 @@ class EvalIn(BaseModel):
 @app.post("/admin/stores/{store_id}/evals", dependencies=[Depends(operator)])
 def admin_start_eval(store_id: int, body: EvalIn):
     r = evaluation.start_run(store_id, body.label or "dashboard", body.overrides, body.max_queries)
-    jobs.submit(evaluation.execute_run, r["id"])
+    submit_job(evaluation.execute_run, r["id"])
     return r
 
 
