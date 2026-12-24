@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plainsong · furniture, said plainly</title>
+<meta name="description" content="A demo furniture store for AI Store Search: describe what you need in your own words.">
+<link rel="stylesheet" href="/store/assets/store.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- duotone filters used by the photos: dark tones print in blue ink, light tones in paper or orange -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="duo-paper" color-interpolation-filters="sRGB">
+    <feColorMatrix type="matrix" values=".33 .33 .33 0 0  .33 .33 .33 0 0  .33 .33 .33 0 0  0 0 0 1 0"/>
+    <feComponentTransfer><feFuncR type="table" tableValues=".122 .953"/><feFuncG type="table" tableValues=".184 .933"/><feFuncB type="table" tableValues=".478 .894"/></feComponentTransfer>
+  </filter>
+  <filter id="duo-hot" color-interpolation-filters="sRGB">
+    <feColorMatrix type="matrix" values=".33 .33 .33 0 0  .33 .33 .33 0 0  .33 .33 .33 0 0  0 0 0 1 0"/>
+    <feComponentTransfer><feFuncR type="table" tableValues=".122 1"/><feFuncG type="table" tableValues=".184 .357"/><feFuncB type="table" tableValues=".478 .141"/></feComponentTransfer>
+  </filter>
+</svg>
+
+<header class="bar" id="bar">
+  <a class="mark" href="#top" aria-label="Plainsong home">PLAIN<i>/</i>SONG</a>
+  <form class="mini" id="mini" role="search"><input type="search" id="mini-q" placeholder="Describe it…" aria-label="Search the store"></form>
+  <span class="count mono" id="count">loading the catalogue…</span>
+  <button class="chipbtn mono" id="machine-btn" type="button" aria-pressed="false" title="Show what the search read and how long it took">Machine room</button>
+</header>
+
+<section class="hero" id="top">
+  <div>
+    <h1 class="say" id="say" aria-label="Say what you need."><span class="w">Say what</span><span class="w">you</span><span class="w">need.</span></h1>
+    <p class="lede">No filters to fiddle with. Tell us the room, the size, the feel, the way you'd tell a friend, and <b>the search reads it</b>.</p>
+  </div>
+  <div class="photo-stack" id="photos" aria-label="Rooms from the catalogue"><span class="tag mono">Spring catalogue</span></div>
+
+  <form class="ask" id="ask" role="search" autocomplete="off">
+    <label class="mono" for="q">Describe it in your own words</label>
+    <div class="row">
+      <input id="q" type="search" dir="auto" placeholder="a sofa for a small living room" aria-describedby="hint">
+      <button class="go" type="submit">Find it</button>
+    </div>
+    <canvas class="tone" id="tone" aria-hidden="true"></canvas>
+  </form>
+  <div class="marquee" aria-label="Searches real shoppers typed"><div class="track" id="tries"></div></div>
+</section>
+
+<nav class="depts" id="depts" aria-label="Departments"></nav>
+<section class="chapter" id="chapter" hidden>
+  <div class="txt"><span class="mono" id="chapter-n"></span><h2 id="chapter-h"></h2><span class="mono" id="chapter-credit"></span></div>
+  <figure class="ph" style="margin:0"><img id="chapter-img" alt="" loading="lazy" referrerpolicy="no-referrer"></figure>
+</section>
+
+<section class="keybox" id="keybox" hidden>
+  <h3>Which store?</h3>
+  <p>Paste the store's public search key (it starts with <code>pk_</code>). Run <code>storesearch stores</code> to list them, or open this page from the dashboard.</p>
+  <form id="keyform"><input id="keyinput" placeholder="pk_…" aria-label="Public search key"><button class="chipbtn mono" type="submit">Open the store</button></form>
+</section>
+
+<section class="readout" id="readout" aria-live="polite">
+  <div>
+    <h2 id="heading">Everything in the shop</h2>
+    <div class="why" id="why"></div>
+  </div>
+  <dl class="machine mono" id="machine" hidden></dl>
+  <div class="judge mono" id="judge" hidden></div>
+</section>
+
+<main class="grid" id="grid" aria-label="Products"></main>
+<div class="more" id="more"><button type="button" id="more-btn">Show more</button></div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="Product details">
+  <div class="top"><span class="mono" id="d-no"></span><button class="x" id="d-x" type="button" aria-label="Close">×</button></div>
+  <div class="body" id="d-body"></div>
+</aside>
+
+<footer>
+  <div>
+    <h4>How the search is plugged in</h4>
+    <p>This store draws its own pages and asks the search service for results with its public key, the way any store with its own design would:</p>
+    <pre>GET /v1/search?q=sofa+for+a+small+room
+X-Search-Key: pk_…</pre>
+    <p>A store that wants a ready-made box pastes one tag instead: <code>&lt;script src="…/widget.js" data-key="pk_…"&gt;</code>.</p>
+  </div>
+  <div>
+    <h4>About this catalogue</h4>
+    <p>Products and test searches come from <a href="https://github.com/wayfair/WANDS" rel="noopener">WANDS</a> by Wayfair (MIT licence). It has no photos or prices, so every piece gets its own line drawing from its type and listed size, and prices are left out.</p>
+    <p>Room photos show the kind of piece, not the exact product.</p>
+  </div>
+  <div>
+    <h4>Photo credits</h4>
+    <div class="credits" id="credits"></div>
+    <p class="mono">Photos: Unsplash License. Type: Anybody, Familjen Grotesk, Martian Mono (SIL OFL).</p>
+  </div>
+</footer>
+<div class="notice" id="notice" hidden></div>
+
+<script type="module" src="/store/assets/store.js"></script>
+</body>
+</html>
