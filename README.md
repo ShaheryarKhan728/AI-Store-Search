@@ -117,6 +117,31 @@ event so a store can draw its own results grid. Styles live in a Shadow DOM and 
 on the box's element: `--ais-accent`, `--ais-font`, `--ais-text`, `--ais-bg`, `--ais-border`, `--ais-radius`,
 `--ais-chip-bg`, `--ais-focus-ring`. A working demo is at http://localhost:8000/demo?key=pk_...
 
+## Demo store (Plainsong)
+
+A full test shop that uses the search, at http://localhost:8000/store?key=pk_... . It lists every product of the
+store you give it the key for, so everything in the meaning index is on the shelves, and its search box calls
+`/v1/search` the same way any real shop would. Each product gets a line drawing made from its listed sizes (WANDS
+has no product photos), and the room photos are free Unsplash photos, credited in the footer and shown only as
+"a room like this".
+
+```bash
+docker compose exec api storesearch load-wands --store wands-3k --sample 3000 --seed 42
+docker compose exec api storesearch index --store wands-3k
+docker compose exec api storesearch stores          # copy the wands-3k key (pk_...)
+```
+
+Then open http://localhost:8000/store?key=pk_... . The page shows how the search read each request (the "Machine
+room"), and for the store's test searches it marks each result with its WANDS judgement and counts the exact
+matches. Press `/` to search, `Esc` to close a product.
+
+To make a single-file copy that works with no server (it keeps saved answers for the test searches and falls back
+to a plain word match for anything else, and says so on the page):
+
+```bash
+python scripts/build_store_preview.py --store wands-3k --out preview/index.html
+```
+
 ## Tests
 
 ```bash

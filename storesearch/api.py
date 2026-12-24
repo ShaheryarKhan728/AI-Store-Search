@@ -9,7 +9,7 @@
   Dashboard (operator token):
     /admin/...               stores, analytics, models screen, index builds, quality runs
   Static:
-    /widget.js  /demo  /dashboard
+    /widget.js  /demo  /dashboard  /store (demo store, see storefront.py)
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import catalog, db, evaluation, indexer, settings_store
+from . import catalog, db, evaluation, indexer, settings_store, storefront
 from .config import get_settings
 from .filters import parse_llm, parse_rules
 from .providers import EMBEDDING_PROVIDERS, LLM_PROVIDERS, RERANKER_PROVIDERS, make_embedder, make_llm, make_reranker
@@ -324,4 +324,5 @@ def root():
     return RedirectResponse("/dashboard")
 
 
+storefront.mount(app)  # demo store at /store
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
