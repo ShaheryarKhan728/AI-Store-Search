@@ -47,13 +47,7 @@ def main(argv=None):
         print("database ready; model settings:", json.dumps({k: v["provider"] + " " + v["model"] for k, v in settings_store.get_all().items()}))
     elif a.cmd == "load-wands":
         folder = Path(a.data) if a.data else get_settings().data_dir / "wands"
-        wands.download(folder)
-        st = catalog.get_store(slug=a.store) or catalog.create_store("WANDS demo store" if a.store == "wands-demo" else a.store, a.store, currency="USD")
-        pids = qids = None
-        if a.sample:
-            pids, qids = wands.sample(folder, a.sample, a.seed)
-        n = wands.load_products(st["id"], folder, a.limit, only=pids)
-        q = wands.load_test_set(st["id"], folder, only=qids)
+        st, n, q = wands.create_demo_store(a.store, folder, a.sample, a.seed, a.limit)
         print(f"store {st['slug']} (id {st['id']}): {n} products, {q} test searches")
         print(f"search key: {st['search_key']}\nadmin key:  {st['admin_key']}")
     elif a.cmd == "index":

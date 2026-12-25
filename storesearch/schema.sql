@@ -96,6 +96,14 @@ CREATE TABLE IF NOT EXISTS eval_runs (
     finished_at timestamptz
 );
 
+-- A copy of each fitted built-in model, so a server with no lasting disk (Render's free
+-- plan, for example) can restore it after a restart instead of losing meaning search.
+CREATE TABLE IF NOT EXISTS model_files (
+    index_id    int PRIMARY KEY REFERENCES embedding_indexes(id) ON DELETE CASCADE,
+    data        bytea NOT NULL,
+    updated_at  timestamptz NOT NULL DEFAULT now()
+);
+
 -- Labelled test searches (WANDS ships 480 with graded labels).
 CREATE TABLE IF NOT EXISTS eval_queries (
     id        serial PRIMARY KEY,

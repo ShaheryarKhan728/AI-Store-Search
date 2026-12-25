@@ -30,6 +30,33 @@ def _state_path(index_id: int) -> Path:
     return s.data_dir / "models" / re.sub(r"[^A-Za-z0-9_.-]", "_", dbname) / f"index_{index_id}.pkl"
 
 
+def _save_state(index_id: int):
+    """Copy a fitted built-in model into the database, next to the index it belongs to."""
+    path = _state_path(index_id)
+    if path.exists():
+        with conn() as c:
+            c.execute(
+                "INSERT INTO model_files (index_id, data) VALUES (%s,%s) "
+                "ON CONFLICT (index_id) DO UPDATE SET data=EXCLUDED.data, updated_at=now()",
+                (index_id, path.read_bytes()),
+            )
+
+
+def _restore_state(index_id: int) -> Path:
+    """Put the built-in model file back from the database when the disk lost it (e.g. after a restart)."""
+    path = _state_path(index_id)
+    if not path.exists():
+        with conn() as c:
+            row = c.execute("SELECT data FROM model_files WHERE index_id=%s", (index_id,)).fetchone()
+        if row:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_suffix(".tmp")
+            tmp.write_bytes(bytes(row["data"]))
+            tmp.replace(path)
+            log.info("restored built-in model for index %s from the database", index_id)
+    return path
+
+
 def index_config(idx: dict) -> EmbeddingConfig:
     """Embedding config for an index; the API key comes from current settings when they name the same model."""
     s = settings_store.get_all()["embedding"]
@@ -38,7 +65,9 @@ def index_config(idx: dict) -> EmbeddingConfig:
 
 
 def embedder_for_index(idx: dict):
-    return make_embedder(index_config(idx), state_path=_state_path(idx["id"]))
+    cfg = index_config(idx)
+    path = _restore_state(idx["id"]) if cfg.provider == "builtin_lsa" else _state_path(idx["id"])
+    return make_embedder(cfg, state_path=path)
 
 
 def active_index(store_id: int) -> dict | None:
@@ -84,6 +113,7 @@ def build_index(index_id: int, batch: int = 256) -> dict:
         texts = [p["embed_text"] for p in products]
         if emb.needs_fit:
             emb.fit(texts)
+            _save_state(index_id)
         dim = None
         with conn() as c:
             for i in range(0, len(products), batch):

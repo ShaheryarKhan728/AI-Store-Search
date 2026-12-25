@@ -114,3 +114,23 @@ def load_test_set(store_id: int, folder: Path, only: set[str] | None = None) -> 
                 for (qid, pid), g in grades.items():
                     cp.write_row((qid, pid, g))
     return len(qmap)
+
+
+def create_demo_store(slug: str, folder: Path, sample_size: int | None = None, seed: int = 42, limit: int | None = None):
+    """Make a store from WANDS (downloaded into folder if missing) with its labelled test searches."""
+    from . import catalog
+
+    download(folder)
+    st = catalog.get_store(slug=slug) or catalog.create_store("WANDS demo store" if slug == "wands-demo" else slug, slug, currency="USD")
+    pids = qids = None
+    if sample_size:
+        pids, qids = sample(folder, sample_size, seed)
+    n = load_products(st["id"], folder, limit, only=pids)
+    q = load_test_set(st["id"], folder, only=qids)
+    return st, n, q
+
+
+def parse_demo_setting(value: str) -> tuple[str, int | None]:
+    """'wands-3k:3000' -> ('wands-3k', 3000); 'wands-demo' -> ('wands-demo', None)."""
+    slug, _, size = value.strip().partition(":")
+    return slug.strip(), (int(size) if size.strip() else None)

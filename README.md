@@ -117,6 +117,33 @@ event so a store can draw its own results grid. Styles live in a Shadow DOM and 
 on the box's element: `--ais-accent`, `--ais-font`, `--ais-text`, `--ais-bg`, `--ais-border`, `--ais-radius`,
 `--ais-chip-bg`, `--ais-focus-ring`. A working demo is at http://localhost:8000/demo?key=pk_...
 
+## Free hosting on Render and Neon
+
+A free online demo, using [render.yaml](render.yaml): Render runs the API, dashboard and search box, and Neon
+holds the database (Render's own free database is deleted after 30 days). It costs nothing, with these limits:
+
+- Render's free plan has 512 MB of memory and a tenth of a CPU, so it uses the built-in offline model
+  (no bge-m3, reranker or Qwen). On the 3,000-product sample that scores 0.712 nDCG@10, or 0.731 with the
+  meaning weight set to 0.3 on the Models screen.
+- It sleeps after 15 minutes without visits; the first request after that takes about a minute.
+- The demo store uses about 80 MB of Neon's free 1 GB.
+
+Steps:
+
+1. **Neon:** sign up at neon.com, create a project (a region near your users, e.g. Singapore) and copy its
+   connection string (`postgresql://...?sslmode=require`). The app turns on pgvector itself.
+2. **Render:** sign up at render.com, choose **New > Blueprint**, connect this GitHub repo and pick it.
+   Render reads `render.yaml` and asks for `STORESEARCH_DATABASE_URL`: paste the Neon connection string, then apply.
+3. **Wait:** the first build takes a few minutes. On its first start the server downloads WANDS, loads 3,000
+   products with their test searches and builds the meaning index (about 3 more minutes on the free plan).
+   Set `STORESEARCH_DEMO_STORE` to empty on Render to skip this.
+4. **Open it:** `https://<service name>.onrender.com/dashboard`. The admin token is under **Environment** on the
+   service page in Render (`STORESEARCH_ADMIN_TOKEN`). The store's search key is on the dashboard under Stores,
+   and the demo page is `/demo?key=<search key>`.
+
+Each push to `main` deploys again. The fitted offline model is also kept in the database (`model_files`), so a
+restart on Render's disk-less free plan doesn't lose meaning search.
+
 ## Tests
 
 ```bash
@@ -131,5 +158,5 @@ API=http://localhost:8000 WANDS_KEY=pk_... FASHION_KEY=pk_... npm run test:e2e
 
 Process settings come from environment variables or `.env` (see [.env.example](.env.example)):
 `STORESEARCH_DATABASE_URL`, `STORESEARCH_ADMIN_TOKEN`, `STORESEARCH_DATA_DIR`, `STORESEARCH_CORS_ORIGINS`,
-`STORESEARCH_OLLAMA_URL`. Model choices and search tuning live in the database and are changed on the Models screen
+`STORESEARCH_OLLAMA_URL`, `STORESEARCH_DEMO_STORE` (e.g. `wands-3k:3000`: load a WANDS demo store on first start). Model choices and search tuning live in the database and are changed on the Models screen
 (or with `storesearch set-model`).

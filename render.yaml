@@ -1,0 +1,39 @@
+# Render blueprint: a free hosted demo of the search API, dashboard and search box.
+# The database is a free Neon Postgres (Render's own free database is deleted after 30 days).
+# Steps are in README.md under "Free hosting on Render and Neon".
+#
+# The free plan has 512 MB of memory, which is too little for bge-m3, the reranker or Qwen,
+# so this uses the built-in offline model. It sleeps after 15 minutes without visits, and the
+# first request after that takes about a minute.
+services:
+  - type: web
+    runtime: docker
+    name: ai-store-search
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      # Render passes these to the Docker build too: 0 leaves PyTorch out of the image.
+      - key: LOCAL_MODELS
+        value: "0"
+      - key: STORESEARCH_MODELS
+        value: offline
+      # Neon connection string, e.g. postgresql://user:password@host/dbname?sslmode=require
+      - key: STORESEARCH_DATABASE_URL
+        sync: false
+      # Dashboard password. Render makes a random one; it is under Environment on the service page.
+      - key: STORESEARCH_ADMIN_TOKEN
+        generateValue: true
+      # Loads 3,000 WANDS products with their test searches on first start (a few minutes).
+      - key: STORESEARCH_DEMO_STORE
+        value: wands-3k:3000
+      - key: STORESEARCH_DATA_DIR
+        value: /data
+      # One maths thread: the free plan has a tenth of a CPU, and each extra thread
+      # takes its own memory (with them the first index build ran out of 512 MB).
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"

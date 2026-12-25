@@ -24,4 +24,5 @@ RUN if [ "$LOCAL_MODELS" = "1" ]; then \
 EXPOSE 8000
 VOLUME ["/data", "/models"]
 # Creates the tables on first start (keeps existing model settings), then serves the API.
-CMD ["sh", "-c", "storesearch init --models ${STORESEARCH_MODELS:-recommended} && uvicorn storesearch.api:app --host 0.0.0.0 --port 8000"]
+# Hosts such as Render say which port to use in PORT; otherwise it is 8000.
+CMD ["sh", "-c", "storesearch init --models ${STORESEARCH_MODELS:-recommended} && uvicorn storesearch.api:app --host 0.0.0.0 --port ${PORT:-8000}"]

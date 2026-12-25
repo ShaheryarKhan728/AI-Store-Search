@@ -144,8 +144,8 @@ class BuiltinLSAEmbedder(Embedder):
         from sklearn.pipeline import FeatureUnion, make_pipeline
 
         feats = FeatureUnion([
-            ("w", TfidfVectorizer(sublinear_tf=True, min_df=2, ngram_range=(1, 2), max_features=100_000, stop_words="english")),
-            ("c", TfidfVectorizer(sublinear_tf=True, analyzer="char_wb", ngram_range=(3, 4), min_df=3, max_features=60_000)),
+            ("w", TfidfVectorizer(sublinear_tf=True, min_df=2, ngram_range=(1, 2), max_features=100_000, stop_words="english", dtype=np.float32)),
+            ("c", TfidfVectorizer(sublinear_tf=True, analyzer="char_wb", ngram_range=(3, 4), min_df=3, max_features=60_000, dtype=np.float32)),
         ])
         X = feats.fit_transform(texts)
         # small catalogues have fewer features than the requested size

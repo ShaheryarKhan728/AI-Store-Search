@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     llm_min_words: int = 3
     # Ollama address used by the recommended model preset (in Docker Compose: http://ollama:11434).
     ollama_url: str = "http://localhost:11434"
+    # Optional demo store loaded from the WANDS dataset on first start, as "slug" or
+    # "slug:products", e.g. "wands-3k:3000". Skipped when a store with that slug exists.
+    demo_store: str = ""
 
 
 @lru_cache

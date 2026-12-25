@@ -25,7 +25,7 @@ from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import catalog, db, evaluation, indexer, settings_store
+from . import catalog, db, evaluation, indexer, settings_store, wands
 from .config import get_settings
 from .filters import parse_llm, parse_rules
 from .providers import EMBEDDING_PROVIDERS, LLM_PROVIDERS, RERANKER_PROVIDERS, make_embedder, make_llm, make_reranker
@@ -67,6 +67,24 @@ def _startup():
     db.init_schema()
     settings_store.seed("offline")  # only fills settings that don't exist yet
     indexer.fail_stale()
+    demo = get_settings().demo_store
+    if demo:
+        slug, size = wands.parse_demo_setting(demo)
+        st = catalog.get_store(slug=slug) if slug else None
+        # also finish a first load that a restart cut short (store there, but no ready index)
+        if slug and (not st or not indexer.active_index(st["id"])):
+            submit_job(_load_demo_store, slug, size)
+
+
+def _load_demo_store(slug: str, size: int | None):
+    """First start with STORESEARCH_DEMO_STORE set: load the WANDS sample and build its meaning index."""
+    try:
+        st, n, q = wands.create_demo_store(slug, get_settings().data_dir / "wands", size)
+        log.info("demo store %s: %s products, %s test searches; building its index", slug, n, q)
+        idx = indexer.queue_index(st["id"])
+        indexer.build_index(idx["id"])
+    except Exception:
+        log.exception("could not load demo store %s", slug)
 
 
 # ---------- auth ----------
